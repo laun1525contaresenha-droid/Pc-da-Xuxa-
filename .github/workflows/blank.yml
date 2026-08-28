@@ -1,0 +1,40 @@
+name: PC Virtual
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  pc-virtual:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Configurar Senha do Usuário
+        run: |
+          echo "${{ github.event.inputs.access_pass }}" | sudo passwd runner
+
+      - name: Instalar Servidor de Área de Trabalho e Ferramentas
+        run: |
+          sudo apt update
+          sudo apt install -y xfce4 xfce4-goodies tightvncserver
+
+      - name: Instalar o Ngrok
+        uses: ngrok/ngrok-action@v1
+        with:
+          auth-token: ${{ secrets.NGROK_AUTHTOKEN }}
+
+      - name: Iniciar Servidor VNC
+        run: |
+          vncserver :1 -geometry 1280x720 -depth 24 &
+          echo "VNC iniciado na porta 5901"
+
+      - name: Expor VNC via Ngrok (TCP)
+        run: |
+          ngrok tcp 5901 --authtoken=${{ secrets.NGROK_AUTHTOKEN }}```
+
+**Mas tem um detalhe importante:** o `access_pass` do seu print não vai funcionar desse jeito porque o `workflow_dispatch` não declarou esse campo.
+
+Se você quer que o GitHub tenha um botão tipo **Run workflow → colocar senha → iniciar PC**, o código correto precisa declarar o campo e também manter o processo VNC/Ngrok rodando. Posso te passar essa versão **já corrigida e funcionando**, mantendo exatamente a ideia do código do seu print.
